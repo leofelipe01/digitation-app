@@ -1,0 +1,43 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+
+  results TypingResult[]
+}
+
+model Lesson {
+  id         String   @id @default(cuid())
+  title      String
+  text       String
+  difficulty String   @default("beginner")
+  layout     String   @default("qwerty")
+  createdAt  DateTime @default(now())
+
+  results TypingResult[]
+}
+
+model TypingResult {
+  id        String   @id @default(cuid())
+  userId    String
+  lessonId  String
+  wpm       Int
+  accuracy  Float
+  duration  Int
+  layout    String
+  createdAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+}
